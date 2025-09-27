@@ -264,17 +264,17 @@
 
 
 import React, { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import "./styles/StaffDashboard.css"; // ✅ just import CSS
 
 function StaffDashboard() {
   const navigate = useNavigate();
-  const location = useLocation();
+  // const location = useLocation();
 
   const [staff, setStaff] = useState(null);
-  const role = location.state?.role || "Staff"; // optional role display
+  // const role = location.state?.role || "Staff"; // optional role display
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -284,7 +284,7 @@ function StaffDashboard() {
     }
 
     const controller = new AbortController();
-    const url = `http://localhost:8080/entity/find-entity?token=${encodeURIComponent(token)}`;
+    const url = `http://localhost:8080/entity/find-entity-for-search?token=${encodeURIComponent(token)}`;
 
     fetch(url, {
       method: "GET",

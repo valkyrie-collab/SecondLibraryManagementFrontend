@@ -169,7 +169,7 @@ function SignUp() {
       const text = await response.text();
       console.log("Response from backend"+text);
 
-      let token;
+      // let token;
       // try {
       //   const data = JSON.parse(text);
       //   token = data.token; // if backend responds { token: "..." }

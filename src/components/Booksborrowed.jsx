@@ -38,18 +38,53 @@
 // );
 
 // components/BorrowedBooks.jsx
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import Sidebar from "./Sidebar";
 import "./styles/MemberDashboard.css"; // reuse styles
 import "./styles/Borrowedbooks.css";
 function BorrowedBooks() {
+  const token = localStorage.getItem("token");
+  console.log(token);
   const location = useLocation();
   const profileName =
     location.state?.profileName || localStorage.getItem("profileName") || "Member User";
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
+
+  const [books, setBooks] = useState([]);
+
+  useEffect(
+    () => {
+      if (token == null) {
+        console.warn("token missing try again");
+        return ;
+      }
+
+      const fetchData = async () => {
+
+        const response = await fetch("http://localhost:8080/transaction/find-non-returned-books?token="+token, {
+          method: "GET",
+          headers: {"Authorization": `Bearer ${token}`}
+        });
+
+        if (!response.ok) {
+          console.log("response is not ok");
+          return ;
+        } else {
+          const data = await response.json();
+          console.log("the data is: ",data);
+          setBooks(data)
+        }
+
+      }
+
+      fetchData();
+
+    }, [token]
+  );
 
   return (
     <div className="page-container">
@@ -75,7 +110,7 @@ function BorrowedBooks() {
                   <th>Status</th>
                 </tr>
               </thead>
-              <tbody>
+              {/* <tbody>
                 <tr>
                   <td>978-0132350884</td>
                   <td>Clean Code</td>
@@ -96,6 +131,36 @@ function BorrowedBooks() {
                     <span className="status overdue">Overdue</span>
                   </td>
                 </tr>
+              </tbody> */}
+              <tbody>
+                {
+                  books.length === 0 ? (
+                    <tr>
+                    <td colSpan="6" style={{ textAlign: "center" }}>
+                      No borrowed books found.
+                    </td>
+                  </tr>
+                  ) : (
+                    (
+                      books.map(
+                        (book, index) => (
+                          <tr key={index}>
+                            <td>{book.bookDTO.isbn_no}</td>
+                            <td>{book.bookDTO.title}</td>
+                            <td>{book.bookDTO.author}</td>
+                            <td>{new Date(book.issueDate).toLocaleDateString()}</td>
+                            <td>{new Date(book.returnDate).toLocaleDateString()}</td>
+                            <td>
+                              <span className={`status ${book.status === "on-time" ? "on-time" : "overdue"}`}>
+                                {book.status === "on-time" ? "On Time" : "Overdue"}
+                              </span>
+                            </td>
+                          </tr>
+                        )
+                      )
+                    )
+                  )
+                }
               </tbody>
             </table>
           </div>

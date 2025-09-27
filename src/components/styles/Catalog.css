@@ -38,3 +38,25 @@
 .filter-tab select:hover {
   border-color: #555;
 }
+
+.grid-container {
+  display: flex;              /* use flexbox */
+  flex-wrap: wrap;            /* wrap items to next line */
+  gap: 16px;                  /* space between items */
+  padding: 16px;
+  justify-content: center;    /* center items horizontally */
+}
+
+.grid-item {
+  flex: 1 1 250px;            /* flexible width, minimum 250px */
+  max-width: 300px;           /* optional max width */
+  background: rgba(255, 255, 255, 0.1); /* translucent background */
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  backdrop-filter: blur(8px); /* glass blur */
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 20px;
+  color: white;               /* text color for contrast */
+  box-sizing: border-box;
+}

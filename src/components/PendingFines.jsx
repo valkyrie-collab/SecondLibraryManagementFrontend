@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import "./styles/MemberDashboard.css"; // shared sidebar/dashboard styles
@@ -11,36 +11,31 @@ function PendingFines() {
   const location = useLocation();
   const profileName =
   location.state?.profileName || localStorage.getItem("profileName") || "Member User";
-  const navigate = useNavigate();
-  const fines = [
-    {
-      isbn: "978-0132350884",
-      title: "Clean Code",
-      author: "Robert C. Martin",
-      borrowedDate: "2025-08-15",
-    //   returnDate: "2025-09-15",
-      status: "Overdue",
-      fine: 50,
-    },
-    {
-      isbn: "978-0262033848",
-      title: "Introduction to Algorithms",
-      author: "Cormen",
-      borrowedDate: "2025-08-20",
-    //   returnDate: "2025-09-10",
-      status: "Returned",
-      fine: 0,
-    },
-    {
-      isbn: "978-1491950296",
-      title: "Site Reliability Engineering",
-      author: "Betsy Beyer",
-      borrowedDate: "2025-07-05",
-    //   returnDate: "2025-07-20",
-      status: "Overdue",
-      fine: 100,
-    },
-  ];
+  const token = localStorage.getItem("token");
+  const [fines, setFines] = useState([]);
+
+  useEffect(() => {
+    const fetchFineData = async () => {
+      const response = await fetch("http://localhost:8080/fine/find-fine?token="+token,
+        {
+          method: "GET",
+          headers: {"Authorization":"Bearer " + token},
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log("This is the user data:", data);
+        setFines(data);
+      } else {
+        console.log("no fine");
+        return;
+      }
+
+    };
+
+    fetchFineData();
+  }, [token]);
 
   return (
 <div className="page-container">
@@ -61,16 +56,23 @@ function PendingFines() {
         <div className="fines-list">
           {fines.map((fine, index) => (
             <div key={index} className="fine-card">
-              <h3>{fine.title}</h3>
-              <p><strong>Author:</strong> {fine.author}</p>
-              <p><strong>ISBN:</strong> {fine.isbn}</p>
-              <p><strong>Borrowed:</strong> {fine.borrowedDate}</p>
+              <h3>{fine.id}</h3>
+              <p><strong>Member ID:</strong> {fine.memberId}</p>
+              <p><strong>Reason:</strong> {fine.reason}</p>
               {/* <p><strong>Return:</strong> {fine.returnDate}</p> */}
-              <p className={`status ${fine.status.toLowerCase()}`}>
-                {fine.status}
-              </p>
+              {
+                fine.status ? (
+                  <p className={`status Paid`}>
+                    {fine.status}
+                  </p>
+                ) : (
+                  <p className={`status Not Paid`}>
+                    {fine.status}
+                  </p>
+                )
+              }
               {fine.fine > 0 && (
-                <p className="fine-amount">Fine: ₹{fine.fine}</p>
+                <p className="fine-amount">Fine: ₹{fine.amount}</p>
               )}
             </div>
           ))}

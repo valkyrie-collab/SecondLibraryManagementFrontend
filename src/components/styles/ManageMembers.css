@@ -210,25 +210,29 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
+  width: 100vw;               /* Full viewport width */
+  height: 100vh;              /* Full viewport height */
+  background: rgba(0, 0, 0, 0.6); /* Slightly darker overlay */
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000;
+  z-index: 2000;              /* Ensures it's above other content */
 }
 
 /* Modal card */
 .modal-card {
   background: #222;
+  color: #fff;
   padding: 25px;
   border-radius: 12px;
   max-width: 400px;
   width: 100%;
-  color: #fff;
   text-align: center;
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+
+  /* Scroll behavior */
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 .modal-card input {
